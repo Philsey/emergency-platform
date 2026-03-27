@@ -6,10 +6,18 @@ from schemas import VehicleRegister, LocationUpdate, VehicleResponse
 from typing import List
 import json
 from datetime import datetime
+from fastapi.middleware.cors import CORSMiddleware
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Dispatch Tracking Service")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Store active websocket connections
 active_connections: List[WebSocket] = []

@@ -5,12 +5,20 @@ from models import AnalyticsLog
 import requests
 import os
 from dotenv import load_dotenv
+from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Analytics Service")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 INCIDENT_SERVICE_URL = os.getenv("INCIDENT_SERVICE_URL")
 DISPATCH_SERVICE_URL = os.getenv("DISPATCH_SERVICE_URL")

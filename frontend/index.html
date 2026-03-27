@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Emergency Response Platform</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div id="login-page">
+    <div class="login-container">
+      <h2>Emergency Response Platform</h2>
+      <div id="login-alert"></div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="Enter your email" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" />
+      </div>
+      <button class="btn" onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app" class="hidden">
+
+    <nav>
+      <h1>Emergency Response Platform</h1>
+      <button onclick="logout()">Logout</button>
+    </nav>
+
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('incidents')">Incidents</div>
+      <div class="tab" onclick="showTab('report')">Report Incident</div>
+      <div class="tab" onclick="showTab('dispatch')">Dispatch Status</div>
+      <div class="tab" onclick="showTab('tracking')">Live Tracking</div>
+      <div class="tab" onclick="showTab('analytics')">Analytics</div>
+    </div>
+
+    <!-- INCIDENTS TAB -->
+    <div id="tab-incidents" class="page">
+      <div class="page-title">Active Incidents</div>
+      <div class="card">
+        <button class="btn" style="width:auto; margin-bottom:15px;" onclick="loadIncidents()">Refresh</button>
+        <table>
+          <thead>
+            <tr>
+              <th>Citizen</th>
+              <th>Type</th>
+              <th>Assigned Unit</th>
+              <th>Status</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="incidents-table-body">
+            <tr><td colspan="5">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- REPORT INCIDENT TAB -->
+    <div id="tab-report" class="page hidden">
+      <div class="page-title">Report New Incident</div>
+      <div class="card">
+        <div id="report-alert"></div>
+        <div class="form-group">
+          <label>Citizen Name</label>
+          <input type="text" id="citizen-name" placeholder="Name of citizen reporting" />
+        </div>
+        <div class="form-group">
+          <label>Incident Type</label>
+          <select id="incident-type">
+            <option value="medical">Medical Emergency</option>
+            <option value="fire">Fire</option>
+            <option value="robbery">Robbery</option>
+            <option value="crime">Crime</option>
+            <option value="accident">Accident</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Latitude</label>
+          <input type="number" id="incident-lat" placeholder="e.g. 5.6037" step="any" />
+        </div>
+        <div class="form-group">
+          <label>Longitude</label>
+          <input type="number" id="incident-lng" placeholder="e.g. -0.1870" step="any" />
+        </div>
+        <div class="form-group">
+          <label>Notes</label>
+          <textarea id="incident-notes" placeholder="Additional details about the incident"></textarea>
+        </div>
+        <button class="btn" onclick="reportIncident()">Submit Incident</button>
+      </div>
+    </div>
+
+    <!-- DISPATCH STATUS TAB -->
+    <div id="tab-dispatch" class="page hidden">
+      <div class="page-title">Dispatch Status</div>
+      <div class="card">
+        <button class="btn" style="width:auto; margin-bottom:15px;" onclick="loadDispatch()">Refresh</button>
+        <table>
+          <thead>
+            <tr>
+              <th>Unit ID</th>
+              <th>Type</th>
+              <th>Incident</th>
+              <th>Status</th>
+              <th>Last Updated</th>
+            </tr>
+          </thead>
+          <tbody id="dispatch-table-body">
+            <tr><td colspan="5">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LIVE TRACKING TAB -->
+    <div id="tab-tracking" class="page hidden">
+      <div class="page-title">Live Vehicle Tracking</div>
+      <div class="card">
+        <p style="margin-bottom:15px; color:#666; font-size:14px;">Live vehicle locations are shown on the map below. Click Refresh to update.</p>
+        <button class="btn" style="width:auto; margin-bottom:15px;" onclick="loadTracking()">Refresh</button>
+        <div id="map"></div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS TAB -->
+    <div id="tab-analytics" class="page hidden">
+      <div class="page-title">Analytics Dashboard</div>
+      <div id="analytics-alert"></div>
+      <div class="analytics-grid">
+        <div class="stat-card">
+          <div class="number" id="stat-total">-</div>
+          <div class="label">Total Open Incidents</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="stat-dispatched">-</div>
+          <div class="label">Dispatched</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="stat-inprogress">-</div>
+          <div class="label">In Progress</div>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="stat-card">
+          <div class="number" id="stat-total-vehicles">-</div>
+          <div class="label">Total Vehicles</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="stat-available">-</div>
+          <div class="label">Available Vehicles</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="stat-deployed">-</div>
+          <div class="label">Deployed Vehicles</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Incidents by Type</h3>
+        <table>
+          <thead>
+            <tr><th>Incident Type</th><th>Count</th></tr>
+          </thead>
+          <tbody id="incidents-by-type-body">
+            <tr><td colspan="2">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn" style="width:auto;" onclick="loadAnalytics()">Refresh Analytics</button>
+    </div>
+
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
